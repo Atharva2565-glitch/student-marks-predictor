@@ -1,0 +1,41 @@
+{
+  "dataset_rows": 500,
+  "features": [
+    "study_hours",
+    "attendance",
+    "prev_marks",
+    "sleep_hours",
+    "screen_time"
+  ],
+  "best_model": "Linear Regression",
+  "models": [
+    {
+      "name": "Linear Regression",
+      "mae": 2.6846,
+      "rmse": 3.2897,
+      "r2": 0.8593,
+      "best": true
+    },
+    {
+      "name": "Ridge",
+      "mae": 2.686,
+      "rmse": 3.2899,
+      "r2": 0.8593,
+      "best": false
+    },
+    {
+      "name": "Decision Tree",
+      "mae": 4.299,
+      "rmse": 5.2539,
+      "r2": 0.6412,
+      "best": false
+    },
+    {
+      "name": "Random Forest",
+      "mae": 3.0412,
+      "rmse": 3.7533,
+      "r2": 0.8169,
+      "best": false
+    }
+  ]
+}
