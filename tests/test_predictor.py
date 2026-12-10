@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from data import FEATURES, TARGET, generate_dataset
-from model import predict_marks, train_and_compare, train_best_on_full_data
+from model import linear_weights, make_models, predict_marks, train_and_compare, train_best_on_full_data
 
 
 class TestDataset(unittest.TestCase):
@@ -73,6 +73,26 @@ class TestPrediction(unittest.TestCase):
         low = predict_marks(self.model, 1, 82, 65, 7, 2.8)
         high = predict_marks(self.model, 9, 82, 65, 7, 2.8)
         self.assertGreater(high, low)
+
+
+class TestLinearWeightsExport(unittest.TestCase):
+    def test_exported_weights_match_pipeline(self):
+        # The web demo runs these weights in JavaScript, so they must
+        # reproduce the sklearn pipeline's predictions exactly.
+        df = generate_dataset(n=300, seed=42)
+        model = make_models()["Linear Regression"]
+        model.fit(df[FEATURES], df[TARGET])
+        weights = linear_weights(model)
+        self.assertIsNotNone(weights)
+        for _, row in df.head(10).iterrows():
+            manual = weights["intercept"] + sum(
+                weights["coefficients"][f] * row[f] for f in FEATURES
+            )
+            expected = float(model.predict(row[FEATURES].to_frame().T)[0])
+            self.assertAlmostEqual(manual, expected, places=6)
+
+    def test_nonlinear_model_has_no_weights(self):
+        self.assertIsNone(linear_weights(make_models()["Random Forest"]))
 
 
 if __name__ == "__main__":

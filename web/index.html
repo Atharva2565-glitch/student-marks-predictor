@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1526">
+    <meta name="description" content="Student Marks Predictor — add a student's study habits and instantly predict their marks with a trained machine-learning model, right in your browser.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f04b22'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='30' font-weight='bold' text-anchor='middle' fill='%23160b06'%3EAI%3C/text%3E%3C/svg%3E">
+    <title>Student Marks Predictor — Add Details, Get Prediction</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="shell">
+        <header class="hero">
+            <p class="eyebrow">Atharva's AI/ML Project</p>
+            <h1>Student Marks <span class="accent">Predictor</span></h1>
+            <p class="subtitle">Add a student's details, press <b>Predict</b> — a trained machine-learning model estimates the final marks instantly.</p>
+            <p class="model-badge" id="modelBadge">Linear Regression &middot; trained on 500 students &middot; R&sup2; 0.859</p>
+        </header>
+
+        <div class="layout">
+            <section class="card form-card" aria-label="Student details">
+                <h2>1. Add student details</h2>
+
+                <label class="name-field">
+                    Student name <span class="optional">(optional)</span>
+                    <input id="studentName" type="text" maxlength="40" placeholder="e.g. Aarav Sharma" autocomplete="off">
+                </label>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="studyHours">Study hours per day</label>
+                        <output id="studyHoursOut">5 h</output>
+                    </div>
+                    <input type="range" id="studyHours" min="0.5" max="10" step="0.5" value="5">
+                    <small>More study &rarr; higher marks</small>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="attendance">Attendance</label>
+                        <output id="attendanceOut">82%</output>
+                    </div>
+                    <input type="range" id="attendance" min="45" max="100" step="1" value="82">
+                    <small>Regular classes help</small>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="prevMarks">Previous exam marks</label>
+                        <output id="prevMarksOut">65 / 100</output>
+                    </div>
+                    <input type="range" id="prevMarks" min="25" max="98" step="1" value="65">
+                    <small>Your last result is a strong signal</small>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="sleepHours">Sleep per night</label>
+                        <output id="sleepHoursOut">7 h</output>
+                    </div>
+                    <input type="range" id="sleepHours" min="4" max="10" step="0.5" value="7">
+                    <small>7–8 hours is the sweet spot</small>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="screenTime">Screen time per day</label>
+                        <output id="screenTimeOut">2.8 h</output>
+                    </div>
+                    <input type="range" id="screenTime" min="0" max="7" step="0.1" value="2.8">
+                    <small>Less screen time &rarr; higher marks</small>
+                </div>
+
+                <div class="presets" aria-label="Example presets">
+                    <span>Try an example:</span>
+                    <button type="button" class="preset" data-preset="weak">Needs support</button>
+                    <button type="button" class="preset" data-preset="average">Average</button>
+                    <button type="button" class="preset" data-preset="strong">Strong habits</button>
+                </div>
+
+                <button type="button" class="btn predict-btn" id="predictBtn">2. Predict Marks</button>
+            </section>
+
+            <section class="card result-card" aria-label="Prediction result">
+                <h2>Prediction</h2>
+
+                <div id="resultEmpty" class="result-empty">
+                    <div class="big-q">?</div>
+                    <p>Add the details on the left and press <b>Predict Marks</b>.</p>
+                </div>
+
+                <div id="resultBody" hidden aria-live="polite">
+                    <p class="for-student" id="forStudent"></p>
+                    <div class="pred-row">
+                        <span class="pred-number" id="predValue">0</span>
+                        <span class="pred-of">/ 100</span>
+                        <span class="grade-pill" id="gradePill">Good</span>
+                    </div>
+                    <div class="meter" role="img" aria-label="Predicted marks on a 0 to 100 scale">
+                        <div class="meter-fill" id="meterFill"></div>
+                        <div class="meter-marker" id="meterMarker"></div>
+                    </div>
+                    <div class="meter-scale"><span>0</span><span>40 pass</span><span>70 good</span><span>100</span></div>
+
+                    <p class="tip" id="tipText"></p>
+
+                    <h3>Why this prediction? <span class="vs-avg">(vs average student)</span></h3>
+                    <div id="breakdown" class="breakdown"></div>
+                    <p class="breakdown-note" id="breakdownNote"></p>
+                </div>
+
+                <div class="history-head">
+                    <h3>Recent predictions</h3>
+                    <button type="button" class="btn ghost small" id="clearHistoryBtn">Clear</button>
+                </div>
+                <ul id="historyList" class="history-list"></ul>
+                <p class="history-empty" id="historyEmpty">No predictions yet this session.</p>
+            </section>
+        </div>
+
+        <footer class="foot">
+            Trained with scikit-learn in Python &middot; the exact model weights run in your browser &middot;
+            by <a href="https://atharva2565-glitch.github.io/code-with-atharva-portfolio/">Atharva Suryawanshi</a> &middot;
+            <a href="https://github.com/Atharva2565-glitch/student-marks-predictor">Source code on GitHub</a>
+        </footer>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

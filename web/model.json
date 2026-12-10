@@ -1,0 +1,20 @@
+{
+  "model_name": "Linear Regression",
+  "trained_on_rows": 500,
+  "intercept": 0.6899693973710725,
+  "coefficients": {
+    "study_hours": 3.1387893571624375,
+    "attendance": 0.25217998313684137,
+    "prev_marks": 0.3522506727570699,
+    "sleep_hours": 1.0642675256314644,
+    "screen_time": -1.8821027887004917
+  },
+  "feature_means": {
+    "study_hours": 4.973199999999999,
+    "attendance": 81.45,
+    "prev_marks": 64.8966,
+    "sleep_hours": 6.812,
+    "screen_time": 2.8218
+  },
+  "target_mean": 61.6386
+}

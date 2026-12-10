@@ -21,8 +21,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from data import FEATURES, load_dataset
-from model import train_and_compare
+from data import FEATURES, TARGET, load_dataset
+from model import linear_weights, make_models, train_and_compare
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DOCS = PROJECT_ROOT / "docs"
@@ -114,6 +114,29 @@ def main():
     ax.set_xlim(0, max(v for _, v in importances) * 1.18)
     style_ax(ax, "Feature importance (Random Forest)", xlabel="Importance")
     save(fig, DOCS / "feature-importance.png")
+
+    # Export the winning model for the static web demo (web/model.json).
+    # Only a linear winner can be exported this way; with the current
+    # dataset that is Linear Regression, so the browser runs the exact
+    # trained model: marks = intercept + sum(weight * feature).
+    full_model = make_models()[best_name]
+    full_model.fit(df[FEATURES], df[TARGET])
+    weights = linear_weights(full_model)
+    if weights:
+        web_model = {
+            "model_name": best_name,
+            "trained_on_rows": int(len(df)),
+            "intercept": weights["intercept"],
+            "coefficients": weights["coefficients"],
+            "feature_means": {f: float(df[f].mean()) for f in FEATURES},
+            "target_mean": float(df[TARGET].mean()),
+        }
+        web_dir = PROJECT_ROOT / "web"
+        web_dir.mkdir(parents=True, exist_ok=True)
+        (web_dir / "model.json").write_text(json.dumps(web_model, indent=2), encoding="utf-8")
+        print(f"saved web/model.json ({best_name} weights for the web demo)")
+    else:
+        print(f"note: {best_name} has no linear weights to export for the web demo")
 
     metrics = {
         "dataset_rows": int(len(df)),
